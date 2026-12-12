@@ -4,7 +4,7 @@ const ApiResponse = require('../utils/ApiResponse');
 router.use((req,res,next)=>
 {
     if(req.loginuser.role!='hod')
-        res.json(new ApiResponse(false,"UnAuthorized Access",null,null));
+        return res.status(403).json(new ApiResponse(false,"UnAuthorized Access",null,null));
     else    
         next()
 })
