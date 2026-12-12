@@ -1,0 +1,34 @@
+backend/.env
+frontend/.env
+backend/node_modules/
+frontend/node_modules/
+frontend/dist/
+backend/docs/*
+!backend/docs/.gitkeep
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+build/
+coverage/
+*.log
+uploads/
+
+# Personal and sensitive local files
+backend/config/WhatsApp Image 2025-09-22 at 09.25.49_c4fe0c20.jpg
+MANIT_PNG_LOGO_.png
+Manit Logo without bg.png
+Manit Logo.jpg
+*.sql
+*.sql.gz
+*.dump
+*.bak
+*.backup
+*.tmp
+*.temp
+*.swp
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

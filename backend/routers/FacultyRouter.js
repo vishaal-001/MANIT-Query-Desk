@@ -1,0 +1,95 @@
+const router = require('express').Router();
+const fs = require('fs/promises');
+const ApiResponse = require('../utils/ApiResponse');
+const { Query, QueryResponse,Document } = require('../models');
+const path = require('path');
+const { v4: uuidv4 } = require('uuid');
+
+const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
+const allowedDocumentTypes = new Map([
+    ['.pdf', ['application/pdf']],
+    ['.txt', ['text/plain']],
+    ['.doc', ['application/msword']],
+    ['.docx', ['application/vnd.openxmlformats-officedocument.wordprocessingml.document']],
+    ['.xls', ['application/vnd.ms-excel']],
+    ['.xlsx', ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']],
+    ['.ppt', ['application/vnd.ms-powerpoint']],
+    ['.pptx', ['application/vnd.openxmlformats-officedocument.presentationml.presentation']],
+]);
+
+router.use((req, res, next) => {
+    if (req.loginuser.role != 'faculty')
+        return res.status(403).json(new ApiResponse(false, "UnAuthorized Access", null, null));
+    else
+        next()
+})
+
+router.get("/queries", async (req, res) => {
+    const data = await Query.findAll({
+        where: {
+            status: 'open', isactive: true
+        },
+        include: ['student', 'answers']
+    });
+    res.json(new ApiResponse(true, "Query Records !", data, null));
+});
+
+// response_text
+router.post("/sendanswer/:qid", async (req, res) => {
+    try {
+        const obj = req.body;
+        obj.responseby = req.loginuser.userid;
+        obj.query = req.params.qid;
+
+        const newObj = await QueryResponse.create(obj);
+        res.json(new ApiResponse(true, "Answer Saved !", newObj, null));
+    } catch (err) {
+        res.json(new ApiResponse(false, "Answer Not Saved !", null, null));
+    }
+});
+
+router.get("/mydocs", async (req, res) => {
+    const id = req.loginuser.userid;
+    const list = await Document.findAll({
+        where: {
+            uploadedby: id
+        }
+    });
+    res.json(new ApiResponse(true, "Document Records !", list, null));
+});
+
+router.post("/uploaddoc", async (req, res) => {
+    let filePath;
+    try {
+        const reqFile = req.files?.file;
+        if (!reqFile || Array.isArray(reqFile)) {
+            return res.status(400).json(new ApiResponse(false, "A single document file is required", null, null));
+        }
+        if (reqFile.size > MAX_DOCUMENT_BYTES) {
+            return res.status(413).json(new ApiResponse(false, "Document exceeds the 5 MiB size limit", null, null));
+        }
+
+        const extension = path.extname(path.basename(reqFile.name)).toLowerCase();
+        const allowedMimeTypes = allowedDocumentTypes.get(extension);
+        if (!allowedMimeTypes || !allowedMimeTypes.includes(reqFile.mimetype)) {
+            return res.status(415).json(new ApiResponse(false, "Unsupported document type", null, null));
+        }
+
+        const dir = path.resolve(__dirname, '..', 'docs');
+        const fileName = `${uuidv4()}${extension}`;
+        filePath = path.join(dir, fileName);
+        await fs.mkdir(dir, { recursive: true });
+        await reqFile.mv(filePath);
+
+        const data = { ...req.body, filepath: fileName, isapproved: true, uploadedby: req.loginuser.userid };
+        const newObj = await Document.create(data);
+        res.json(new ApiResponse(true, "Document Uploaded !", newObj, null));
+    } catch (err) {
+        if (filePath) await fs.unlink(filePath).catch(() => {});
+        res.status(500).json(new ApiResponse(false, "Document Upload Failed !", null, null));
+
+    }
+});
+
+
+module.exports = router;

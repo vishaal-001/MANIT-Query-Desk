@@ -1,0 +1,23 @@
+.query .txt
+{
+    min-height: 100px;
+    overflow: auto;
+}
+.modal-backdrop-custom {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+.custom-modal {
+  background: #fff;
+  padding: 25px;
+  border-radius: 15px;
+  width: 450px;
+  max-width: 90%;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}

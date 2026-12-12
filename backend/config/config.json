@@ -1,0 +1,20 @@
+{
+  "development": {
+    "use_env_variable": "DATABASE_URL",
+    "database": "aqd",
+    "host": "localhost",
+    "dialect": "mysql"
+  },
+  "test": {
+    "use_env_variable": "DATABASE_URL",
+    "database": "database_test",
+    "host": "127.0.0.1",
+    "dialect": "mysql"
+  },
+  "production": {
+    "use_env_variable": "DATABASE_URL",
+    "database": "database_production",
+    "host": "127.0.0.1",
+    "dialect": "mysql"
+  }
+}
