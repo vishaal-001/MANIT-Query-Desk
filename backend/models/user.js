@@ -1,7 +1,7 @@
-'use strict';
+'use strict'
 const {
   Model
-} = require('sequelize');
+} = require('sequelize')
 module.exports = (sequelize, DataTypes) => {
   class User extends Model {
     static associate(models) {
@@ -50,10 +50,21 @@ module.exports = (sequelize, DataTypes) => {
         notEmpty : {msg : "Department Can't be Empty"}
       }
     },
-    active_status: DataTypes.BOOLEAN
+    active_status: DataTypes.BOOLEAN,
+    scholar_number: DataTypes.STRING,
+    employee_id: DataTypes.STRING,
+    designation: DataTypes.STRING,
+    email_verified: DataTypes.BOOLEAN,
+    email_verified_at: DataTypes.DATE,
+    registration_status: DataTypes.STRING,
+    registration_requested_at: DataTypes.DATE,
+    approval_decided_at: DataTypes.DATE,
+    rejection_reason: DataTypes.STRING,
+    approved_by: DataTypes.INTEGER,
+    approval_role: DataTypes.STRING
   }, {
     sequelize,
     modelName: 'User',
-  });
-  return User;
-};
+  })
+  return User
+}

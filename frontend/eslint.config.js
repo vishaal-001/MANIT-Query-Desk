@@ -23,6 +23,7 @@ export default defineConfig([
       },
     },
     rules: {
+      semi: ['error', 'never'],
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },

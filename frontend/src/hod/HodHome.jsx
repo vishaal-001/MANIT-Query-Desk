@@ -1,18 +1,14 @@
+import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
 import { useSelector } from "react-redux"
+import webService from "../services/WebService"
+import AnnouncementPreview from "../shared/AnnouncementPreview"
+import { DashboardError, DashboardHeader, DistributionBars, MetricPanel, RecentQueries, StatGrid } from "../shared/DashboardWidgets"
+import { formatDuration, formatIST } from "../shared/DashboardUtils"
 
-export default function HodHome(){
-    const user = useSelector(store=>store.userinfo.value);
-    return<>
-    <section className="page-heading">
-    <div className="container">
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="header-text">
-            <h4>Welcome HOD</h4>
-            <h1>Hello {user.name} !</h1>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section></>
+const initial = { students: 0, faculty: 0, total: 0, open: 0, inProgress: 0, resolved: 0, closed: 0, escalated: 0, overdue: 0, averageFirstResponseMs: 0, averageResolutionMs: 0, oldestPending: null }
+export default function HodHome() {
+  const user = useSelector((store) => store.userinfo.value); const [data, setData] = useState(initial); const [queries, setQueries] = useState([]); const [activity, setActivity] = useState([]); const [pendingRequests, setPendingRequests] = useState(0); const [loading, setLoading] = useState(true); const [error, setError] = useState("")
+  useEffect(() => { let active = true; Promise.all([webService.getCallWithToken(webService.URLS.HOD_DASHBOARD, user.token), webService.getCallWithToken(webService.URLS.HOD_QUERIES, user.token), webService.getCallWithToken(webService.URLS.HOD_ACTIVITY, user.token), webService.getCallWithToken(webService.URLS.REGISTRATION_PENDING_COUNT, user.token)]).then(([dashboard, queryResponse, activityResponse, requestResponse]) => { if (!active) return; if (dashboard.status) setData(dashboard.data); else setError(dashboard.msg); if (queryResponse.status) setQueries(queryResponse.data || []); if (activityResponse.status) setActivity(activityResponse.data || []); if (requestResponse.status) setPendingRequests(requestResponse.data?.count || 0) }).catch(() => active && setError("Unable to load the department dashboard.")).finally(() => active && setLoading(false)); return () => { active = false } }, [user.token])
+  const statusCounts = ["open", "in_progress", "resolved", "closed"].map((status) => [status.replace("_", " "), queries.filter((query) => query.status === status).length]); const priorityCounts = ["urgent", "high", "normal", "low"].map((priority) => [priority, queries.filter((query) => query.priority === priority).length]); return <div className="mqd-dashboard-page"><DashboardHeader eyebrow="Department management" title={`Welcome, ${user.name}`} description="Monitor department queries, registration requests, and faculty response activity." user={user} action={<div className="mqd-dashboard-actions"><Link className="mqd-button mqd-button--primary" to="/hod/queries">Monitor queries</Link><Link className="mqd-button mqd-button--secondary" to="/hod/registration-requests">Registration requests</Link></div>} /><DashboardError message={error} /><StatGrid loading={loading} items={[["Students", data.students], ["Faculty", data.faculty], ["Department queries", data.total], ["Open", data.open, "warning"], ["In progress", data.inProgress]]} /><div className="mqd-dashboard-grid"><RecentQueries queries={queries} loading={loading} /><MetricPanel title="Department health" items={[["Resolved", data.resolved], ["Closed", data.closed], ["Escalated", data.escalated], ["Overdue", data.overdue], ["Pending registrations", pendingRequests], ["Oldest pending", data.oldestPending ? formatIST(data.oldestPending.createdAt) : "None"]]} /></div><div className="mqd-dashboard-grid"><DistributionBars title="Status distribution" items={statusCounts} /><DistributionBars title="Priority distribution" items={priorityCounts} /></div><div className="mqd-dashboard-grid"><MetricPanel title="Response and resolution" items={[["Average first response", formatDuration(data.averageFirstResponseMs)], ["Average resolution", formatDuration(data.averageResolutionMs)], ["Most active faculty", activity[0] ? `${activity[0].name} (${activity[0].responses})` : "Unavailable"]]} /><AnnouncementPreview token={user.token} /></div><div className="mqd-dashboard-actions"><Link className="mqd-button mqd-button--secondary" to="/hod/msg">Publish announcement</Link><Link className="mqd-button mqd-button--secondary" to="/hod/docs">Department documents</Link></div></div>
 }

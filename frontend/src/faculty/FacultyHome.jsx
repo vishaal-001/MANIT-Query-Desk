@@ -1,86 +1,16 @@
-import { useSelector } from "react-redux";
+import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
+import { useSelector } from "react-redux"
+import webService from "../services/WebService"
+import AnnouncementPreview from "../shared/AnnouncementPreview"
+import DocumentPreview from "../shared/DocumentPreview"
+import { DashboardError, DashboardHeader, MetricPanel, RecentQueries, StatGrid } from "../shared/DashboardWidgets"
+import { formatDuration, formatIST } from "../shared/DashboardUtils"
 
+const initial = { students: 0, total: 0, totalQueries: 0, open: 0, inProgress: 0, resolved: 0, closed: 0, escalated: 0, overdue: 0, averageFirstResponseMs: 0, averageResolutionMs: 0, oldestPending: null }
 export default function FacultyHome() {
-  const user = useSelector((store) => store.userinfo.value);
-
-  return (
-    <>
-      <section className="page-heading">
-        <div className="container">
-          <div className="row">
-            <div className="col-lg-12">
-              <div className="header-text">
-                <h4>Welcome Faculty</h4>
-                <h1>Hello {user.name} 👋</h1>
-                <p>Manage students, resolve queries, upload documents, and guide academic progress.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Quick Stats */}
-      <section className="more-info">
-        <div className="container">
-          <div className="row">
-
-            <div className="col-lg-4">
-              <div className="count-area-content">
-                <div className="count-digit">38</div>
-                <div className="count-title">Students Assigned</div>
-              </div>
-            </div>
-
-            <div className="col-lg-4">
-              <div className="count-area-content">
-                <div className="count-digit">7</div>
-                <div className="count-title">Pending Queries</div>
-              </div>
-            </div>
-
-            <div className="col-lg-4">
-              <div className="count-area-content">
-                <div className="count-digit">0</div>
-                <div className="count-title">Docs Uploaded</div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* Sections */}
-      <section className="services">
-        <div className="container">
-          <div className="row">
-
-            <div className="col-lg-4">
-              <div className="service-item">
-                <h4>Handle Queries</h4>
-                <p>View and respond to student queries quickly from one place.</p>
-                <a href="/faculty/queries" className="main-gradient-button">View Queries</a>
-              </div>
-            </div>
-
-            <div className="col-lg-4">
-              <div className="service-item">
-                <h4>Upload Documents</h4>
-                <p>Share study materials, notices, and assignment documents.</p>
-                <a href="/faculty/docs" className="main-gradient-button">Manage Docs</a>
-              </div>
-            </div>
-
-            <div className="col-lg-4">
-              <div className="service-item">
-                <h4>Send Messages</h4>
-                <p>Broadcast important updates to students instantly.</p>
-                <a href="/faculty/msg" className="main-gradient-button">Send Message</a>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-    </>
-  );
+  const user = useSelector((store) => store.userinfo.value); const [data, setData] = useState(initial); const [queries, setQueries] = useState([]); const [loading, setLoading] = useState(true); const [error, setError] = useState("")
+  useEffect(() => { let active = true; Promise.all([webService.getCallWithToken(webService.URLS.FACULTY_DASHBOARD, user.token), webService.getCallWithToken(webService.URLS.ALL_QUERIES, user.token)]).then(([dashboard, queryResponse]) => { if (!active) return; if (dashboard.status) setData(dashboard.data); else setError(dashboard.msg); if (queryResponse.status) setQueries(queryResponse.data || []) }).catch(() => active && setError("Unable to load the department dashboard.")).finally(() => active && setLoading(false)); return () => { active = false } }, [user.token])
+  const department = user.department ? user.department.toUpperCase() : "your department"
+  return <div className="mqd-dashboard-page"><DashboardHeader eyebrow="Faculty workspace" title={`Welcome, ${user.name}`} description={`Manage accessible queries and support students in ${department}.`} user={user} action={<div className="mqd-dashboard-actions"><Link className="mqd-button mqd-button--primary" to="/faculty/queries">Manage queries</Link><Link className="mqd-button mqd-button--secondary" to="/faculty/docs">Upload document</Link></div>} /><DashboardError message={error} /><StatGrid loading={loading} items={[["Students", data.students], ["Accessible queries", data.totalQueries ?? data.total], ["Open", data.open, "warning"], ["In progress", data.inProgress], ["Resolved", data.resolved, "success"]]} /><div className="mqd-dashboard-grid"><RecentQueries queries={queries} loading={loading} /><MetricPanel title="Response overview" items={[["Escalated queries", data.escalated], ["Overdue queries", data.overdue], ["Average first response", formatDuration(data.averageFirstResponseMs)], ["Average resolution", formatDuration(data.averageResolutionMs)], ["Oldest pending", data.oldestPending ? formatIST(data.oldestPending.createdAt) : "None"]]} /></div><div className="mqd-dashboard-grid"><AnnouncementPreview token={user.token} /><DocumentPreview token={user.token} /></div><div className="mqd-dashboard-actions"><Link className="mqd-button mqd-button--secondary" to="/faculty/queries">Open query management</Link><Link className="mqd-button mqd-button--secondary" to="/faculty/msg">Publish announcement</Link><Link className="mqd-button mqd-button--secondary" to="/faculty/docs">Manage documents</Link></div></div>
 }

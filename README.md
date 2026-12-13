@@ -1,103 +1,319 @@
-# MANIT Query Desk
+# MANIT Query Desk — A Role-Based Academic Query and Grievance Management System
 
-MANIT Query Desk is a role-based academic query and grievance management system for a MANIT Bhopal M.Tech self-learning project.
+MANIT Query Desk is an academic software development project for the **M.Tech in Advanced Computing** program at **Maulana Azad National Institute of Technology, Bhopal**. It provides a structured way for students to submit academic queries and grievances, communicate with authorized academic staff, and follow each query through resolution.
 
-## Current status
+This repository contains a React/Vite frontend and an Express/Sequelize/MySQL backend. It is prepared for academic demonstration; it is not presented as an officially deployed or institutionally endorsed service.
 
-The repository contains the initial backend and frontend implementation. Student registration/login, role-based routing, student queries, faculty query responses, database migrations, and document metadata/API routes are present. Faculty document/message screens and several HOD/admin screens are still placeholders; they should not be treated as complete production features.
+## Project overview
+
+### Problem statement
+
+Academic concerns communicated through informal or disconnected channels can be difficult to track, slow to resolve, and unclear in ownership. Students may not know who can see a concern or whether a response has been recorded. Staff members also need department-scoped access, assignment history, and reliable status information.
+
+### Objectives
+
+- Centralize academic queries and grievances.
+- Improve communication between students and academic staff.
+- Provide transparent tracking, conversation history, and status changes.
+- Support confidential communication where appropriate.
+- Improve accountability through assignment, escalation, and resolution history.
+- Organize access to academic documents and announcements.
+
+### Proposed solution and scope
+
+The application provides role-specific workspaces for Students, Faculty, Heads of Department, and Administrators. It covers account registration and approval, query routing, conversations, notifications, documents, announcements, dashboards, and administrative monitoring. Scope is limited to the implemented local academic-project workflows; production hosting, institutional integrations, and official service-level policies are outside this repository.
+
+## Implemented functionality
+
+- JWT-based authentication and role-based authorization.
+- Official MANIT student-email OTP verification.
+- Faculty and HOD registration approval workflows.
+- Student password reset through email OTP.
+- Student query submission, tracking IDs, categories, priorities, and routing.
+- Specific Faculty, Private HOD, and Public Department query types.
+- Faculty assignment and HOD reassignment with history.
+- Student–staff conversation messages.
+- Student escalation and query activity history.
+- Open, In Progress, Resolved, and Closed lifecycle states with eligible reopening.
+- Role-specific dashboards and database-backed analytics.
+- Academic document upload, protected download, ownership management, and department scope.
+- Department and institute announcements with audience selection and pinning.
+- Database-backed notifications with unread counts and read-state updates.
+- Admin user management and registration-request monitoring.
+- Responsive MANIT-branded user interface.
+
+## User roles
+
+- **Student:** Verifies an official student email, submits and tracks personal queries, participates in authorized conversations, escalates eligible queries, and closes or reopens eligible queries.
+- **Faculty:** Reviews assigned and public department queries, responds, changes permitted statuses, uploads academic documents, and publishes permitted department announcements.
+- **Head of Department:** Reviews department queries including Private HOD queries, manages escalations and faculty assignment, monitors department activity, approves department faculty requests, and publishes department announcements.
+- **Administrator:** Manages institute-wide users and approvals, monitors system-wide query metadata, manages documents and announcements across departments, and cannot read confidential Private HOD content or conversations.
+
+## Query routing and lifecycle
+
+### Routing types
+
+- **Specific Faculty:** The student selects an active faculty member from the student’s department. The selected faculty member and department HOD can access the query; other faculty members cannot.
+- **Private HOD:** The query is routed to the department HOD. Only the submitting student and authorized HOD can read its content and conversation. Administrators receive metadata-only monitoring visibility.
+- **Public Department:** Active faculty and the HOD in the student’s department can access and respond. Other students and departments cannot access the query.
+
+Tracking IDs are generated by the backend in the form MQD-YYYY-NNNN. Priorities are Low, Normal, High, and Urgent. HODs can assign or reassign eligible Specific Faculty queries within their own department. Students may escalate eligible unresolved queries without changing the normal lifecycle.
+
+The conversation is ordered oldest-first and activity history records available submissions, assignments, reassignments, status changes, escalations, resolutions, closures, and reopenings. The lifecycle is Open → In Progress → Resolved → Closed; authorized users may reopen eligible closed queries.
+
+All query listings default to newest-created first and support relevant search, filtering, and sorting. Private query content is restricted according to the authenticated user’s role and department.
+
+## Registration and authentication policy
+
+- **Student:** Must use an email ending exactly in @stu.manit.ac.in and complete email OTP verification.
+- **Faculty:** May use any valid email address and requires approval from the concerned department HOD or an Administrator.
+- **HOD:** May use any valid email address and requires Administrator approval.
+- **Admin:** Has no public registration route.
+
+Students can use normal email/password login after verification. Approved Faculty and HOD users can use email/password login after activation. Student password reset requires an eligible official student email and an OTP challenge.
 
 ## Technology stack
 
-- Backend: Node.js, Express, Sequelize, MySQL, JWT, bcryptjs
-- Frontend: React, React Router, Redux Toolkit, Vite
-- Runtime: Node.js 22 or newer; MySQL 8 or newer
+Versions below are the versions declared in the package manifests and lockfiles.
+
+- React ^19.1.0 and React DOM ^19.1.0.
+- Vite ^7.0.4.
+- Redux Toolkit ^2.8.2 and React Redux ^9.2.0.
+- Node.js runtime; the project was developed and verified with Node.js 22 or newer.
+- Express ^5.1.0.
+- MySQL through mysql2 ^3.14.2.
+- Sequelize ^6.37.7 and Sequelize CLI ^6.6.5.
+- jsonwebtoken ^9.0.2 for JWT.
+- bcryptjs ^3.0.3 for password hashing.
+- Nodemailer ^7.0.0 for SMTP delivery.
+- Vendored Bootstrap template assets and custom CSS; Bootstrap is not a separate npm dependency.
+- Git and GitHub.
+
+This is not a MERN application: it uses MySQL and Sequelize rather than MongoDB.
+
+## System architecture
+
+~~~mermaid
+flowchart LR
+  Browser[React/Vite frontend] -->|HTTP REST + JWT| API[Express REST API]
+  API --> Auth[Auth and role middleware]
+  API --> ORM[Sequelize ORM]
+  ORM --> DB[(MySQL database)]
+  API --> SMTP[Nodemailer SMTP service]
+  API --> Files[Local backend uploads storage]
+~~~
+
+- **Presentation layer:** React routes, role workspaces, Redux user state, shared layout, and custom CSS.
+- **REST API layer:** Express routers for authentication, queries, documents, announcements, notifications, users, and registration requests.
+- **Authentication layer:** JWT creation and protected-route middleware, bcrypt password comparison, role checks, ownership validation, and department isolation.
+- **Database layer:** Sequelize models and non-destructive migrations for users, queries, responses, assignments, history, documents, announcements, notifications, OTP challenges, and approval records.
+- **Email layer:** Nodemailer SMTP transport for registration and password-reset verification messages.
+- **File storage:** Local filesystem storage under backend uploads; downloads are protected by authenticated API routes.
 
 ## Repository structure
 
-```text
-backend/       Express API, Sequelize models, migrations, and development seed
-frontend/      React/Vite client and required template assets
-README.md      Setup, status, and attribution information
-.gitignore     Local secrets, generated files, uploads, and personal-file exclusions
-```
+~~~text
+backend/
+  app.js                         Express application entry point
+  config/                        Sequelize configuration
+  migrations/                    Database schema migrations
+  models/                        Sequelize models and associations
+  routers/                       REST API route modules
+  seeders/                       Development-only account seeder
+  utils/                         Validation, JWT, email, access, and event helpers
+  .env.example                   Safe environment-variable template
+  package.json                   Backend scripts and dependencies
+frontend/
+  src/                           React application source
+    admin/                       Administrator pages
+    faculty/                     Faculty pages
+    hod/                         HOD pages
+    student/                     Student pages
+    shared/                      Shared dashboards, documents, announcements, queries, notifications
+    assets/                      Logo, template, Bootstrap, font, and attribution assets
+  index.html                     Browser title and application entry HTML
+  package.json                   Frontend scripts and dependencies
+README.md                        Project documentation
+.gitignore                       Secret, generated-file, upload, and local-file exclusions
+~~~
 
-## Requirements
+Generated node_modules, build output, local environment files, uploaded documents, logs, and temporary files are excluded from Git.
 
-- Windows PowerShell
-- Node.js 22 or newer
-- MySQL 8 or newer
-- A local MySQL account with permission to create/use the development database
+## Installation and local setup
 
-## First-time backend setup
+### Prerequisites
 
-From `V:\MQD\backend`:
+- Node.js 22 or newer.
+- MySQL 8 or newer.
+- A local MySQL account with permission to create and use the development database.
+- Git.
 
-```powershell
+### Clone and install
+
+~~~powershell
+git clone <existing-private-repository-url>
+cd MQD
+cd backend
+npm install
+cd ..\frontend
+npm install
+~~~
+
+### Configure the backend
+
+~~~powershell
+cd V:\MQD\backend
 Copy-Item .env.example .env
 notepad .env
-npm install
+~~~
+
+Set local values in backend/.env. Use a database URL whose database name is manit_query_desk, for example:
+
+~~~dotenv
+PORT=1432
+FRONTEND_ORIGIN=http://localhost:5173
+DATABASE_URL=mysql://<mysql-user>:<mysql-password>@localhost:3306/manit_query_desk
+JWT_SECRET=<random-secret-at-least-32-characters>
+SMTP_HOST=<smtp-host>
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=<smtp-user>
+SMTP_PASS=<smtp-app-password>
+SMTP_FROM=MANIT Query Desk <no-reply@example.invalid>
+~~~
+
+Configure all four DEV_*_PASSWORD values for local development accounts if the development seeder will be used. Never commit .env or copy secret values into documentation.
+
+### Create the database and apply migrations
+
+From V:\MQD\backend:
+
+~~~powershell
 npm run db:create
 npm run db:migrate
-```
+~~~
 
-Set real local values in `.env` before running the database commands. Do not commit `.env` or paste its values into chat. Use a fresh random `JWT_SECRET` of at least 32 characters.
+The migrations are safe schema changes and do not reset application records.
 
-Required backend variables are documented in [backend/.env.example](backend/.env.example). The database URL must point to a local MySQL database; no database credentials are included in this repository.
+### Seed development accounts
 
-## Optional development accounts
+Set local-only passwords in the DEV_*_PASSWORD variables, then run:
 
-Set the four `DEV_*_PASSWORD` variables in `backend/.env` to local-only passwords, then run:
-
-```powershell
-cd V:\MQD\backend
+~~~powershell
 npm run db:seed:dev
-```
+~~~
 
-The seed is disabled when `NODE_ENV=production` and does not overwrite existing accounts.
+The development account seeder is guarded against NODE_ENV=production, does not overwrite existing passwords, and is intended only for local testing.
 
-## Run the application
+### Run the application
 
-Open two PowerShell windows.
+Backend, in one terminal:
 
-Backend:
-
-```powershell
+~~~powershell
 cd V:\MQD\backend
-npm install
 npm start
-```
+~~~
 
-Frontend:
+Frontend, in another terminal:
 
-```powershell
+~~~powershell
 cd V:\MQD\frontend
 Copy-Item .env.example .env
-npm install
+notepad .env
 npm run dev
-```
+~~~
 
-The backend uses port `1432` by default. The frontend uses `http://localhost:5173` and reads its API base URL from `VITE_API_URL`.
+The frontend uses http://localhost:5173 and the backend uses port 1432 by default. For backend auto-reload use npm run startdev.
 
-## Validation commands
+## Environment variables
 
-```powershell
-cd V:\MQD\backend
-$files = Get-ChildItem -Recurse -File -Filter *.js | Where-Object { $_.FullName -notmatch '\\node_modules\\' }
-foreach ($file in $files) { node --check $file.FullName }
+The safe templates are backend/.env.example and frontend/.env.example.
 
-cd V:\MQD\frontend
-npm run build
-```
+Backend variables:
 
-The frontend lint command is `npm run lint`. Dependency vulnerability checks are run with `npm audit` from each package directory. Database-backed API tests are not currently included and require a configured local MySQL instance.
+- PORT: Express API port; default 1432.
+- FRONTEND_ORIGIN: allowed frontend origin; local default http://localhost:5173.
+- DATABASE_URL: MySQL connection URL, including the local database name.
+- JWT_SECRET: secret used for JWT signing and OTP hashing; use a strong local value.
+- SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, SMTP_FROM: SMTP delivery settings.
+- DEV_STUDENT_PASSWORD, DEV_FACULTY_PASSWORD, DEV_HOD_PASSWORD, DEV_ADMIN_PASSWORD: local-only development seed passwords.
+
+Frontend variable:
+
+- VITE_API_URL: backend API base URL, normally http://localhost:1432.
+
+Never expose database passwords, JWT secrets, SMTP app passwords, OTPs, or access tokens.
+
+## Development accounts
+
+The development-only seeder creates or updates the status of these local test accounts without replacing existing passwords:
+
+- dev.student@manit.ac.in
+- dev.faculty@manit.ac.in
+- dev.hod@manit.ac.in
+- dev.admin@manit.ac.in
+
+Their passwords come only from local DEV_*_PASSWORD variables and are intentionally not documented. Development verification must not be enabled in production; the seeder refuses to run when NODE_ENV=production.
+
+## Security and privacy controls
+
+- Passwords are hashed with bcrypt; hashes are never returned to the frontend.
+- JWTs protect authenticated API requests and role routes.
+- Backend authorization enforces role, ownership, active-account, and department rules.
+- Private HOD query content and conversations are restricted to the student and authorized HOD.
+- Administrators receive metadata-only visibility for confidential Private HOD queries.
+- Student OTP challenges have expiration, attempt limits, resend cooldown, invalidation, purpose separation, and replay prevention.
+- Faculty and HOD accounts remain inactive until required approval is recorded.
+- Document uploads use file-type and size validation, safe names, protected downloads, and ownership/department checks.
+- Secrets are loaded from environment variables rather than committed configuration.
+
+These controls are application safeguards for an academic project and are not a security certification or production-grade security guarantee.
+
+## Testing and verification results
+
+Completed targeted verification included:
+
+- Authentication security tests: OTP expiration, invalid codes, attempt limits, resend cooldown, invalidation, reuse prevention, challenge isolation, password persistence, reset behavior, and unauthorized reset handling.
+- Backend API workflows: routing, department isolation, query ownership, lifecycle, dashboards, responses, notifications, documents, announcements, approvals, and user management.
+- Authenticated browser workflows for Student, Faculty, HOD, and Administrator roles.
+- Cross-role query lifecycle from student submission through staff response, HOD assignment, resolution, closure, and reopening.
+- Registration approval and rejection workflows.
+- Document upload, edit, download, deletion, protected access, and department scope.
+- Announcement publishing, editing/removal, pinning, visibility, and notifications.
+- Notification unread/read behavior and navigation targets.
+- Responsive browser checks at desktop, tablet, and mobile widths.
+- Frontend ESLint and production build.
+
+Testing was performed through targeted API calls and authenticated browser workflows. This repository does not contain a permanent automated end-to-end test suite. Database-backed testing requires a configured local MySQL instance.
 
 ## Known limitations
 
-- HOD/admin functionality is currently minimal.
-- Faculty document and messaging screens are presentational placeholders and require completion before production use.
-- Uploaded documents are stored on the backend filesystem and require deployment-specific access control, validation, and persistence planning.
-- No automated test suite is currently included.
+- The development database contains historical test records and notifications from completed verification.
+- Verification used targeted API and browser workflows rather than a permanent automated E2E suite.
+- Local filesystem uploads require deployment-specific persistence, backup, and access-control planning.
+- Production deployment, monitoring, SMTP operations, institutional adoption, and official policy integration have not been established.
+- Pending-duration thresholds are application-defined indicators, not official MANIT service-level policies.
 
-## Attribution
+## Future scope
 
-The frontend contains existing EduWell/TemplateMo-style assets and third-party vendor files under `frontend/src/assets`. Review and preserve their original attribution and license requirements before redistribution. No new license is asserted by this project.
+Possible future work includes production deployment hardening, centralized file storage, audit/report exports, richer automated test coverage, accessibility audits, institutional identity integration, and official support workflows. These are not implemented features of the current project.
+
+## Acknowledgments and attribution
+
+The frontend retains reused EduWell/TemplateMo-style assets, Bootstrap vendor assets, Font Awesome assets, and other third-party files under frontend/src/assets. Their original attribution and license notices must be preserved when redistributing the project. The MANIT Query Desk pages and workflow customization are the academic project work; no new software license or third-party authorship is asserted by this repository.
+
+## Manual GitHub checkpoint commands
+
+Review the staged file list before committing. These commands do not run automatically:
+
+~~~powershell
+cd V:\MQD
+git status --short
+git diff --check
+git add README.md frontend/src/About.jsx frontend/src/Contact.jsx frontend/src/index.css
+git diff --cached --check
+git commit -m "Finalize MANIT Query Desk documentation and public UI"
+git push origin <existing-branch>
+~~~
+
+Before git add, confirm that .env, node_modules, frontend/dist, uploads, logs, personal photographs, database backups, and temporary files remain ignored. Replace <existing-branch> with the repository’s current branch name; do not change the existing remote configuration unnecessarily.

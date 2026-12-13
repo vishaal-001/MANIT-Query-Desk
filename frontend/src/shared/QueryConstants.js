@@ -1,0 +1,5 @@
+export const categories = ["", "academic", "administrative", "examination", "technical", "other"]
+export const statuses = ["", "open", "in_progress", "resolved", "closed"]
+export const types = ["", "public_department", "specific_faculty", "private_hod"]
+export const priorities = ["", "low", "normal", "high", "urgent"]
+export const sorts = [["", "Newest first"], ["oldest", "Oldest first"], ["longest_pending", "Longest pending"], ["highest_priority", "Highest priority"], ["recently_updated", "Recently updated"]]

@@ -1,8 +1,8 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice } from "@reduxjs/toolkit"
 
 
 const getDataFromStorage = () => {
-    const data = localStorage.getItem("userinfo");
+    const data = localStorage.getItem("userinfo")
     if (data == undefined || data == null) {
         return {
             islogin: false,
@@ -36,8 +36,8 @@ const slice = createSlice({
         }
 
     }
-});
+})
 
-export default slice.reducer;
+export default slice.reducer
 
-export const { addUserData, remUserData } = slice.actions;
+export const { addUserData, remUserData } = slice.actions

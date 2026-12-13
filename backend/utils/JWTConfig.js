@@ -1,25 +1,24 @@
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
 
 const secretKey = process.env.JWT_SECRET;
 
 if (!secretKey || secretKey.length < 32) {
-    throw new Error('JWT_SECRET must be configured and at least 32 characters long.');
+  throw new Error(
+    "JWT_SECRET must be configured and at least 32 characters long.",
+  );
 }
 
-function generateToken(userid,role)
-{
-    const token = jwt.sign({userid,role},secretKey,{
-        expiresIn : '1h'
-    });
-    return token;
+function generateToken(userid, role, department) {
+  const token = jwt.sign({ userid, role, department }, secretKey, {
+    expiresIn: "1h",
+  });
+  return token;
 }
 
-function verifyToken(token,callback)
-{
-    jwt.verify(token,secretKey,{ algorithms: ['HS256'] },(err,tokendata)=>
-    {
-       callback(err,tokendata);
-    });
+function verifyToken(token, callback) {
+  jwt.verify(token, secretKey, { algorithms: ["HS256"] }, (err, tokendata) => {
+    callback(err, tokendata);
+  });
 }
 
-module.exports = {generateToken,verifyToken}
+module.exports = { generateToken, verifyToken };

@@ -1,9 +1,9 @@
-import { useSelector } from "react-redux";
-import { useState } from "react";
+import { useSelector } from "react-redux"
+import { useState } from "react"
 
 export default function FacultyDocs() {
-    const user = useSelector(store => store.userinfo.value);
-    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const user = useSelector(store => store.userinfo.value)
+    const [showDeleteModal, setShowDeleteModal] = useState(false)
 
     return (
         <div style={{ background: "#2e2a27" }} className="min-vh-100">
@@ -105,11 +105,11 @@ export default function FacultyDocs() {
                 </div>
             </section>
         </div>
-    );
+    )
 }
 
 function DeleteDocModal({ show, onClose }) {
-    if (!show) return null;
+    if (!show) return null
 
     return (
         <div
@@ -144,5 +144,5 @@ function DeleteDocModal({ show, onClose }) {
                 </div>
             </div>
         </div>
-    );
+    )
 }

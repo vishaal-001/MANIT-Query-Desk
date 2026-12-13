@@ -1,9 +1,9 @@
-import { useSelector } from "react-redux";
-import { useState } from "react";
+import { useSelector } from "react-redux"
+import { useState } from "react"
 
 export default function FacultyMsg() {
-    const user = useSelector(store => store.userinfo.value);
-    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const user = useSelector(store => store.userinfo.value)
+    const [showDeleteModal, setShowDeleteModal] = useState(false)
 
     return (
         <div style={{ background: "#2e2a27" }} className="min-vh-100">
@@ -96,12 +96,12 @@ export default function FacultyMsg() {
             </section>
 
         </div>
-    );
+    )
 }
 
 /* MODAL - Clean, No Bootstrap Backdrop Bugs */
 function DeleteMsgModal({ show, onClose }) {
-    if (!show) return null;
+    if (!show) return null
 
     return (
         <div
@@ -127,7 +127,7 @@ function DeleteMsgModal({ show, onClose }) {
                     <div className="modal-footer justify-content-center">
                         <button className="btn btn-secondary px-4" onClick={onClose}>Cancel</button>
                         <button className="btn btn-danger px-4"
-                                onClick={() => { /* delete logic */ onClose(); }}>
+                                onClick={() => { /* delete logic */ onClose() }}>
                             Delete
                         </button>
                     </div>
@@ -135,5 +135,5 @@ function DeleteMsgModal({ show, onClose }) {
                 </div>
             </div>
         </div>
-    );
+    )
 }

@@ -1,8 +1,8 @@
-import { useSelector } from "react-redux";
-import "./Queries.css";
+import { useSelector } from "react-redux"
+import "./Queries.css"
 
 export default function StudentMsg() {
-    const user = useSelector(store => store.userinfo.value);
+    const user = useSelector(store => store.userinfo.value)
 
     return (
         <div className="query bg-light min-vh-100">
@@ -71,5 +71,5 @@ export default function StudentMsg() {
             </section>
 
         </div>
-    );
+    )
 }

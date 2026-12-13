@@ -1,177 +1,29 @@
-import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react"
+import { Link, NavLink, useNavigate } from "react-router-dom"
+import { useDispatch, useSelector } from "react-redux"
+import logo from "./assets/assets/images/manit_logo.png"
+import { remUserData } from "./reduxconfig/UserSlice"
+import NotificationBell from "./shared/NotificationBell"
 
-import {remUserData} from './reduxconfig/UserSlice';
-
-
-export default function Menu()
-{
-    const user = useSelector(store=>store.userinfo.value);
-
-    const menuGenerator = ()=>
-    {
-        if(user.islogin){
-            if(user.role=='student')
-                return <StudentMenu/>
-            else if(user.role=='faculty')
-                return <FacultyMenu/>
-            else if(user.role=='hod')
-                return <HodMenu/>
-            else
-                return <AdminMenu/>    
-        }else
-            return <BasicMenu/>
-    }
-
-    return <header className="header-area header-sticky">
-      <div className="container">
-          <div className="row">
-              <div className="col-12">
-                  {menuGenerator()}
-              </div>
-          </div>
-      </div>
-  </header>
+const links = {
+  student: [["Dashboard", "home"], ["My queries", "queries"], ["Documents", "docs"], ["Announcements", "msg"]],
+  faculty: [["Dashboard", "home"], ["Department queries", "queries"], ["Documents", "docs"], ["Announcements", "msg"]],
+  hod: [["Dashboard", "home"], ["Department queries", "queries"], ["Registration requests", "registration-requests"], ["Documents", "docs"], ["Announcements", "msg"]],
+  admin: [["Dashboard", "home"], ["Users", "users"], ["All queries", "queries"], ["Registration requests", "registration-requests"], ["Documents", "docs"], ["Announcements", "msg"]],
 }
 
-function BasicMenu()
-{
-    return <nav className="main-nav">                      
-                      <a href="index.html" className="logo">
-                          <img src="/src/assets/assets/images/templatemo-eduwell.png" alt="EduWell Template"/>
-                      </a>                     
-                      <ul className="nav">
-                          <li className="scroll-to-section"><Link to="/" className="active">Home</Link></li>
-
-                          <li className="scroll-to-section"><Link to="/about">About US</Link></li>
-
-                          <li className="scroll-to-section"><Link to="/register">Register</Link></li>
-
-                          <li className="scroll-to-section"><Link to="/login">Login</Link></li>
-                         
-                         
-                          <li className="scroll-to-section"><Link to="/contact">Contact Us</Link></li> 
-                      </ul>        
-                      <a className='menu-trigger'>
-                          <span>Menu</span>
-                      </a>
-                  </nav>
+export default function Menu() {
+  const user = useSelector((store) => store.userinfo.value)
+  return user.islogin ? <AuthMenu user={user} /> : <PublicMenu />
 }
 
-function StudentMenu()
-{
-    const dispatch = useDispatch();
-    const navigate = useNavigate();
-
-    return <nav className="main-nav">                      
-                      <a href="index.html" className="logo">
-                          <img src="/src/assets/assets/images/templatemo-eduwell.png" alt="EduWell Template"/>
-                      </a>                     
-                      <ul className="nav">
-                          <li className="scroll-to-section"><Link to="/student/home" className="active">Home</Link></li>
-
-                          <li className="scroll-to-section"><Link to="/student/queries">Queries</Link></li>
-
-                          <li className="scroll-to-section"><Link to="/student/docs">Documents</Link></li>
-
-                          <li className="scroll-to-section"><Link to="/student/msg">MessageBoard</Link></li>
-                                                  
-                          <li className="scroll-to-section">
-                            <button onClick={()=>{
-                                dispatch(remUserData());
-                                navigate("/login")
-                            }} className="btn btn-outline-primary">Logout</button>
-                          </li> 
-                      </ul>        
-                      <a className='menu-trigger'>
-                          <span>Menu</span>
-                      </a>
-                  </nav>
+function AuthMenu({ user }) {
+  const [collapsed, setCollapsed] = useState(false); const [mobileOpen, setMobileOpen] = useState(false); const dispatch = useDispatch(); const navigate = useNavigate()
+  const logout = () => { dispatch(remUserData()); navigate("/login") }
+  return <div className={`mqd-shell ${collapsed ? "mqd-shell--collapsed" : ""} ${mobileOpen ? "mqd-shell--mobile-open" : ""}`}>
+    <aside className="mqd-sidebar"><div className="mqd-brand"><img src={logo} alt="MANIT logo" /><span><strong>MANIT Query Desk</strong><small>Academic Query Portal</small></span></div><button className="mqd-sidebar-toggle" onClick={() => setCollapsed(!collapsed)} aria-label="Toggle sidebar">{collapsed ? ">" : "<"}</button><nav className="mqd-sidebar-nav" aria-label="Role navigation">{links[user.role].map(([label, path]) => <NavLink key={path} to={`/${user.role}/${path}`} onClick={() => setMobileOpen(false)} className={({ isActive }) => `mqd-nav-link${isActive ? " mqd-nav-link--active" : ""}`}><span className="mqd-nav-mark" />{label}</NavLink>)}</nav><button className="mqd-logout" onClick={logout}><span aria-hidden="true">&#8594;</span> Logout</button></aside>
+    <header className="mqd-topbar"><button className="mqd-mobile-toggle" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Open navigation"><span className="mqd-hamburger" /></button><div><strong className="mqd-topbar-title">Maulana Azad National Institute of Technology, Bhopal</strong><small>Academic Query and Grievance Management System</small></div><div className="mqd-topbar-actions"><NotificationBell token={user.token} /><div className="mqd-profile"><span className="mqd-avatar">{user.name?.charAt(0)?.toUpperCase() || "U"}</span><span><strong>{user.name}</strong><small>{user.role}</small></span></div></div></header>
+  </div>
 }
 
-function FacultyMenu()
-{
-    const dispatch = useDispatch();
-    const navigate = useNavigate();
-
-    return <nav className="main-nav">                      
-                      <a href="index.html" className="logo">
-                          <img src="/src/assets/assets/images/templatemo-eduwell.png" alt="EduWell Template"/>
-                      </a>                     
-                      <ul className="nav">
-                          <li className="scroll-to-section"><Link to="/faculty/home" className="active">Home</Link></li>
-
-                          <li className="scroll-to-section"><Link to="/faculty/queries">View Queries</Link></li>
-
-                          <li className="scroll-to-section"><Link to="/faculty/docs">Upload</Link></li>
-
-                          <li className="scroll-to-section"><Link to="/faculty/msg">MessageBoard</Link></li>
-                                                  
-                          <li className="scroll-to-section">
-                            <button onClick={()=>{
-                                dispatch(remUserData());
-                                navigate("/login")
-                            }} className="btn btn-outline-primary">Logout</button>
-                          </li> 
-                      </ul>        
-                      <a className='menu-trigger'>
-                          <span>Menu</span>
-                      </a>
-                  </nav>
-}
-
-function HodMenu()
-{
-    const dispatch = useDispatch();
-    const navigate = useNavigate();
-
-    return <nav className="main-nav">                      
-                      <a href="index.html" className="logo">
-                          <img src="/src/assets/assets/images/templatemo-eduwell.png" alt="EduWell Template"/>
-                      </a>                     
-                      <ul className="nav">
-                          <li className="scroll-to-section"><Link to="/hod/home" className="active">Home</Link></li>
-
-                          <li className="scroll-to-section"><Link to="/hod/queries">View Queries</Link></li>
-
-                          <li className="scroll-to-section"><Link to="/hod/docs">View Documents</Link></li>
-
-                          <li className="scroll-to-section"><Link to="/hod/msg">MessageBoard</Link></li>
-                                                  
-                          <li className="scroll-to-section">
-                            <button onClick={()=>{
-                                dispatch(remUserData());
-                                navigate("/login")
-                            }} className="btn btn-outline-primary">Logout</button>
-                          </li> 
-                      </ul>        
-                      <a className='menu-trigger'>
-                          <span>Menu</span>
-                      </a>
-                  </nav>
-}
-
-function AdminMenu()
-{
-    const dispatch = useDispatch();
-    const navigate = useNavigate();
-
-    return <nav className="main-nav">                      
-                      <a href="index.html" className="logo">
-                          <img src="/src/assets/assets/images/templatemo-eduwell.png" alt="EduWell Template"/>
-                      </a>                     
-                      <ul className="nav">
-                          <li className="scroll-to-section"><Link to="/admin/home" className="active">Home</Link></li>                          
-                                                  
-                          <li className="scroll-to-section">
-                            <button onClick={()=>{
-                                dispatch(remUserData());
-                                navigate("/login")
-                            }} className="btn btn-outline-primary">Logout</button>
-                          </li> 
-                      </ul>        
-                      <a className='menu-trigger'>
-                          <span>Menu</span>
-                      </a>
-                  </nav>
-}
+function PublicMenu() { return <header className="mqd-public-header"><Link to="/" className="mqd-public-brand"><img src={logo} alt="MANIT logo" /><span><strong>MANIT Query Desk</strong><small>Academic Query and Grievance Management System</small></span></Link><nav><NavLink to="/">Home</NavLink><NavLink to="/about">About</NavLink><NavLink to="/contact">Contact</NavLink><NavLink to="/register">Create Account</NavLink><NavLink to="/login" className="mqd-public-login">Login</NavLink></nav></header> }
