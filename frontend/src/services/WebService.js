@@ -1,4 +1,5 @@
 const SERVER = import.meta.env.VITE_API_URL || "http://localhost:1432"
+let sessionExpiryDispatched = false
 
 class WebService {
   postCall = async (url, data) => {
@@ -51,10 +52,14 @@ class WebService {
     try {
       const res = await fetch(url, options)
       const response = await res.json()
+      if (res.status === 401 && !url.endsWith('/login') && !sessionExpiryDispatched) {
+        sessionExpiryDispatched = true
+        window.dispatchEvent(new CustomEvent('mqd:session-expired'))
+      }
+      if (res.ok && url.endsWith('/login')) sessionExpiryDispatched = false
       if (!res.ok) return { status: false, msg: response.msg || 'Request failed', data: null, error: null }
       return response
-    } catch (error) {
-      console.error(error)
+    } catch {
       return { status: false, msg: 'Unable to reach the server.', data: null, error: null }
     }
   }
@@ -94,11 +99,8 @@ class WebService {
       QUERY_DASHBOARD: `${SERVER}/auth/queries/dashboard`,
       ADMIN_USERS: `${SERVER}/auth/admin/users`,
       ADMIN_USER: (id) => `${SERVER}/auth/admin/users/${id}`,
-      ADMIN_QUERIES: `${SERVER}/auth/queries`,
+      ADMIN_QUERIES: `${SERVER}/auth/admin/queries`,
       ADMIN_QUERY: (id) => `${SERVER}/auth/admin/queries/${id}`,
-      DOCUMENTS: `${SERVER}/auth/documents`,
-      DOCUMENT: (id) => `${SERVER}/auth/documents/${id}`,
-      DOCUMENT_DOWNLOAD: (id) => `${SERVER}/auth/documents/${id}/download`,
       ANNOUNCEMENTS: `${SERVER}/auth/announcements`,
       ANNOUNCEMENT: (id) => `${SERVER}/auth/announcements/${id}`,
       NOTIFICATIONS: `${SERVER}/auth/queries/notifications/list`,

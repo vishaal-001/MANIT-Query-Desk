@@ -17,11 +17,11 @@ Academic concerns communicated through informal or disconnected channels can be 
 - Provide transparent tracking, conversation history, and status changes.
 - Support confidential communication where appropriate.
 - Improve accountability through assignment, escalation, and resolution history.
-- Organize access to academic documents and announcements.
+- Organize relevant department announcements.
 
 ### Proposed solution and scope
 
-The application provides role-specific workspaces for Students, Faculty, Heads of Department, and Administrators. It covers account registration and approval, query routing, conversations, notifications, documents, announcements, dashboards, and administrative monitoring. Scope is limited to the implemented local academic-project workflows; production hosting, institutional integrations, and official service-level policies are outside this repository.
+The application provides role-specific workspaces for Students, Faculty, Heads of Department, and Administrators. It covers account registration and approval, query routing, conversations, notifications, announcements, dashboards, and administrative monitoring. Scope is limited to the implemented local academic-project workflows; production hosting, institutional integrations, and official service-level policies are outside this repository.
 
 ## Implemented functionality
 
@@ -36,7 +36,6 @@ The application provides role-specific workspaces for Students, Faculty, Heads o
 - Student escalation and query activity history.
 - Open, In Progress, Resolved, and Closed lifecycle states with eligible reopening.
 - Role-specific dashboards and database-backed analytics.
-- Academic document upload, protected download, ownership management, and department scope.
 - Department and institute announcements with audience selection and pinning.
 - Database-backed notifications with unread counts and read-state updates.
 - Admin user management and registration-request monitoring.
@@ -45,9 +44,9 @@ The application provides role-specific workspaces for Students, Faculty, Heads o
 ## User roles
 
 - **Student:** Verifies an official student email, submits and tracks personal queries, participates in authorized conversations, escalates eligible queries, and closes or reopens eligible queries.
-- **Faculty:** Reviews assigned and public department queries, responds, changes permitted statuses, uploads academic documents, and publishes permitted department announcements.
+- **Faculty:** Reviews assigned and public department queries, responds, changes permitted statuses, and publishes permitted department announcements.
 - **Head of Department:** Reviews department queries including Private HOD queries, manages escalations and faculty assignment, monitors department activity, approves department faculty requests, and publishes department announcements.
-- **Administrator:** Manages institute-wide users and approvals, monitors system-wide query metadata, manages documents and announcements across departments, and cannot read confidential Private HOD content or conversations.
+- **Administrator:** Manages institute-wide users and approvals, monitors system-wide query metadata and announcements, and can view participant identities and tracking metadata for Private HOD queries without reading their confidential content or conversations.
 
 ## Query routing and lifecycle
 
@@ -100,15 +99,13 @@ flowchart LR
   API --> ORM[Sequelize ORM]
   ORM --> DB[(MySQL database)]
   API --> SMTP[Nodemailer SMTP service]
-  API --> Files[Local backend uploads storage]
 ~~~
 
 - **Presentation layer:** React routes, role workspaces, Redux user state, shared layout, and custom CSS.
-- **REST API layer:** Express routers for authentication, queries, documents, announcements, notifications, users, and registration requests.
+- **REST API layer:** Express routers for authentication, queries, announcements, notifications, users, and registration requests.
 - **Authentication layer:** JWT creation and protected-route middleware, bcrypt password comparison, role checks, ownership validation, and department isolation.
-- **Database layer:** Sequelize models and non-destructive migrations for users, queries, responses, assignments, history, documents, announcements, notifications, OTP challenges, and approval records.
+- **Database layer:** Sequelize models and non-destructive migrations for users, queries, responses, assignments, history, announcements, notifications, OTP challenges, and approval records.
 - **Email layer:** Nodemailer SMTP transport for registration and password-reset verification messages.
-- **File storage:** Local filesystem storage under backend uploads; downloads are protected by authenticated API routes.
 
 ## Repository structure
 
@@ -129,7 +126,7 @@ frontend/
     faculty/                     Faculty pages
     hod/                         HOD pages
     student/                     Student pages
-    shared/                      Shared dashboards, documents, announcements, queries, notifications
+    shared/                      Shared dashboards, announcements, queries, notifications
     assets/                      Logo, template, Bootstrap, font, and attribution assets
   index.html                     Browser title and application entry HTML
   package.json                   Frontend scripts and dependencies
@@ -137,7 +134,7 @@ README.md                        Project documentation
 .gitignore                       Secret, generated-file, upload, and local-file exclusions
 ~~~
 
-Generated node_modules, build output, local environment files, uploaded documents, logs, and temporary files are excluded from Git.
+Generated node_modules, build output, local environment files, logs, database backups, and temporary files are excluded from Git.
 
 ## Installation and local setup
 
@@ -261,10 +258,9 @@ Their passwords come only from local DEV_*_PASSWORD variables and are intentiona
 - JWTs protect authenticated API requests and role routes.
 - Backend authorization enforces role, ownership, active-account, and department rules.
 - Private HOD query content and conversations are restricted to the student and authorized HOD.
-- Administrators receive metadata-only visibility for confidential Private HOD queries.
+- Administrators receive participant identities and tracking metadata for confidential Private HOD queries, while subjects, descriptions, conversations, and confidential history remain redacted.
 - Student OTP challenges have expiration, attempt limits, resend cooldown, invalidation, purpose separation, and replay prevention.
 - Faculty and HOD accounts remain inactive until required approval is recorded.
-- Document uploads use file-type and size validation, safe names, protected downloads, and ownership/department checks.
 - Secrets are loaded from environment variables rather than committed configuration.
 
 These controls are application safeguards for an academic project and are not a security certification or production-grade security guarantee.
@@ -274,11 +270,10 @@ These controls are application safeguards for an academic project and are not a 
 Completed targeted verification included:
 
 - Authentication security tests: OTP expiration, invalid codes, attempt limits, resend cooldown, invalidation, reuse prevention, challenge isolation, password persistence, reset behavior, and unauthorized reset handling.
-- Backend API workflows: routing, department isolation, query ownership, lifecycle, dashboards, responses, notifications, documents, announcements, approvals, and user management.
+- Backend API workflows: routing, department isolation, query ownership, lifecycle, dashboards, responses, notifications, announcements, approvals, and user management.
 - Authenticated browser workflows for Student, Faculty, HOD, and Administrator roles.
 - Cross-role query lifecycle from student submission through staff response, HOD assignment, resolution, closure, and reopening.
 - Registration approval and rejection workflows.
-- Document upload, edit, download, deletion, protected access, and department scope.
 - Announcement publishing, editing/removal, pinning, visibility, and notifications.
 - Notification unread/read behavior and navigation targets.
 - Responsive browser checks at desktop, tablet, and mobile widths.
@@ -290,13 +285,12 @@ Testing was performed through targeted API calls and authenticated browser workf
 
 - The development database contains historical test records and notifications from completed verification.
 - Verification used targeted API and browser workflows rather than a permanent automated E2E suite.
-- Local filesystem uploads require deployment-specific persistence, backup, and access-control planning.
 - Production deployment, monitoring, SMTP operations, institutional adoption, and official policy integration have not been established.
 - Pending-duration thresholds are application-defined indicators, not official MANIT service-level policies.
 
 ## Future scope
 
-Possible future work includes production deployment hardening, centralized file storage, audit/report exports, richer automated test coverage, accessibility audits, institutional identity integration, and official support workflows. These are not implemented features of the current project.
+Possible future work includes production deployment hardening, audit/report exports, richer automated test coverage, accessibility audits, institutional identity integration, and official support workflows. These are not implemented features of the current project.
 
 ## Acknowledgments and attribution
 

@@ -1,6 +1,6 @@
 const router = require('express').Router()
 const ApiResponse = require('../utils/ApiResponse')
-const { Query, QueryResponse, Document, User } = require('../models')
+const { Query, QueryResponse, User } = require('../models')
 const { Op } = require('sequelize')
 const { validateQuery } = require('../utils/validation')
 
@@ -90,11 +90,6 @@ router.patch('/queries/:qid/status', async (req, res) => {
     if (transitions[query.status] !== req.body.status) return res.status(409).json(new ApiResponse(false, 'Invalid query status transition', null, null))
     await query.update({ status: req.body.status, isactive: req.body.status !== 'closed' })
     return res.json(new ApiResponse(true, 'Query Status Changed !', query, null))
-})
-
-router.get('/docslist', async (req, res) => {
-    const list = await Document.findAll({ where: { isapproved: true }, order: [['createdAt', 'DESC']] })
-    return res.json(new ApiResponse(true, 'Document Records !', list, null))
 })
 
 module.exports = router

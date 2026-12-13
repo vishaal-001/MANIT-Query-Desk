@@ -7,7 +7,6 @@ const features = [
   ["03", "Confidential grievance handling", "Role-based access helps keep private concerns visible only to authorized people."],
   ["04", "Query tracking and resolution", "Follow status, priority, responses, and the progress of each request."],
   ["05", "Department announcements", "Stay informed about relevant updates from your department and institute."],
-  ["06", "Academic document access", "Find department documents shared by authorized faculty members."],
 ]
 
 export default function Home() {

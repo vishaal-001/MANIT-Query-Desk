@@ -5,10 +5,11 @@ import App from './App.jsx'
 import { BrowserRouter } from 'react-router-dom'
 import store from './reduxconfig/Store.js'
 import { Provider } from 'react-redux'
+import { ToastProvider } from './shared/ToastProvider.jsx'
 
 
 createRoot(document.getElementById('root')).render(<BrowserRouter>
   <Provider store = {store}>
-    <App />
+    <ToastProvider><App /></ToastProvider>
   </Provider>
 </BrowserRouter>)

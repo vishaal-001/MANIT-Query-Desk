@@ -10,7 +10,7 @@ if (!secretKey || secretKey.length < 32) {
 
 function generateToken(userid, role, department) {
   const token = jwt.sign({ userid, role, department }, secretKey, {
-    expiresIn: "1h",
+    expiresIn: "2h",
   });
   return token;
 }

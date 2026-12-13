@@ -5,6 +5,7 @@ const ApiResponse = require('../utils/ApiResponse')
 const { Query, QueryResponse, User } = require('../models')
 const constants = require('../utils/SystemConstants')
 const { validateRegistration } = require('../utils/validation')
+const { queryTypes, priorities } = require('../utils/queryAccess')
 
 router.use((req,res,next)=>
 {
@@ -16,7 +17,20 @@ router.use((req,res,next)=>
 
 const publicUserAttributes = ['id', 'name', 'email', 'role', 'department', 'active_status', 'createdAt', 'updatedAt']
 const responseInclude = { model: QueryResponse, as: 'answers', include: [{ model: User, as: 'responder', attributes: ['id', 'name', 'role', 'department'] }] }
-const studentInclude = { model: User, as: 'student', attributes: ['id', 'name', 'email', 'department', 'active_status'] }
+const studentInclude = { model: User, as: 'student', attributes: ['id', 'name', 'email', 'department', 'scholar_number', 'active_status'] }
+
+async function addConcernedHods(rows) {
+    const departments = [...new Set(rows.map((row) => row.student?.department).filter(Boolean))]
+    const hods = await User.findAll({ where: { role: 'hod', active_status: true, department: { [Op.in]: departments } }, attributes: ['id', 'name', 'email', 'department', 'designation'] })
+    const byDepartment = Object.fromEntries(hods.map((hod) => [hod.department, hod.toJSON()]))
+    return rows.map((row) => ({ ...row, concernedHod: byDepartment[row.student?.department] || null }))
+}
+
+function enrichAdminQuery(data) {
+    const duration = Date.now() - new Date(data.createdAt).getTime()
+    const hours = duration / 3600000
+    return { ...data, pendingDurationMs: duration, pendingIndicator: hours < 24 ? 'recent' : hours < 48 ? 'pending' : hours < 72 ? 'attention_required' : 'overdue' }
+}
 
 router.get('/dashboard', async (req, res) => {
     try {
@@ -71,17 +85,25 @@ router.get('/queries', async (req, res) => {
     const where = {}
     if (req.query.status && constants.queryStatuses.includes(req.query.status)) where.status = req.query.status
     if (req.query.category && constants.queryCategories.includes(req.query.category)) where.category = req.query.category
+    if (req.query.query_type && queryTypes.includes(req.query.query_type)) where.query_type = req.query.query_type
+    if (req.query.priority && priorities.includes(req.query.priority)) where.priority = req.query.priority
+    if (req.query.escalated === 'true' || req.query.escalated === 'false') where.escalated = req.query.escalated === 'true'
     if (!where.status) where.status = { [Op.ne]: 'deleted' }
-    if (req.query.search) where[Op.or] = [{ subject: { [Op.like]: `%${req.query.search}%` } }, { query_text: { [Op.like]: `%${req.query.search}%` } }]
-    const queries = await Query.findAll({ where, include: [studentInclude, responseInclude], order: [['createdAt', 'DESC'], ['id', 'DESC']] })
-    const safeQueries = queries.map((query) => { const data = query.toJSON(); if (data.query_type === 'private_hod') { data.subject = '[Private HOD query]'; data.query_text = '[Private HOD query]'; data.answers = [] } return data })
+    if (req.query.search) where[Op.or] = [{ subject: { [Op.like]: `%${req.query.search}%` } }, { query_text: { [Op.like]: `%${req.query.search}%` } }, { tracking_id: { [Op.like]: `%${req.query.search}%` } }]
+    const scopedStudentInclude = { ...studentInclude }
+    if (req.query.department && constants.departments.includes(req.query.department)) { scopedStudentInclude.where = { department: req.query.department, role: 'student' }; scopedStudentInclude.required = true }
+    const order = req.query.sort === 'oldest' || req.query.sort === 'longest_pending' ? [['createdAt', 'ASC'], ['id', 'ASC']] : req.query.sort === 'recently_updated' ? [['updatedAt', 'DESC'], ['id', 'DESC']] : [['createdAt', 'DESC'], ['id', 'DESC']]
+    const queries = await Query.findAll({ where, include: [scopedStudentInclude, responseInclude], order })
+    const safeQueries = (await addConcernedHods(queries.map((query) => enrichAdminQuery(query.toJSON())))).map((data) => { if (data.query_type === 'private_hod') { data.subject = '[Private HOD query]'; data.query_text = '[Private HOD query]'; data.answers = []; data.history = [] } return data })
     return res.json(new ApiResponse(true, 'System queries', safeQueries, null))
 })
 
 router.get('/queries/:qid', async (req, res) => {
     const query = await Query.findOne({ where: { id: req.params.qid }, include: [studentInclude, responseInclude] })
     if (!query || query.status === 'deleted') return res.status(404).json(new ApiResponse(false, 'Query not found', null, null))
-    const data = query.toJSON(); if (data.query_type === 'private_hod') { data.subject = '[Private HOD query]'; data.query_text = '[Private HOD query]'; data.answers = [] } return res.json(new ApiResponse(true, 'Query details', data, null))
+    let data = (await addConcernedHods([enrichAdminQuery(query.toJSON())]))[0]
+    if (data.query_type === 'private_hod') { data.subject = '[Private HOD query]'; data.query_text = '[Private HOD query]'; data.answers = []; data.history = [] }
+    return res.json(new ApiResponse(true, 'Query details', data, null))
 })
 
 

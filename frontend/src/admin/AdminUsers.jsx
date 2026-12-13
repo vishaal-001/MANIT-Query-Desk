@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { useSelector } from "react-redux"
 import webService from "../services/WebService"
-import { DashboardError, DashboardHeader } from "../shared/DashboardWidgets"
+import { DashboardHeader } from "../shared/DashboardWidgets"
+import { useToast } from "../shared/ToastProvider"
+import { ConfirmDialog } from "../shared/ActionDialogs"
 const departments = ["cs", "it", "ec", "me", "ce"]
 export default function AdminUsers() {
   const user = useSelector((store) => store.userinfo.value)
@@ -20,8 +22,10 @@ export default function AdminUsers() {
     department: "cs",
     role: "faculty",
   })
-  const [message, setMessage] = useState("")
   const [loading, setLoading] = useState(true)
+  const [confirming, setConfirming] = useState(null)
+  const [actionPending, setActionPending] = useState(false)
+  const { notify } = useToast()
   const load = useCallback(async () => {
     setLoading(true)
     const query = new URLSearchParams(
@@ -32,9 +36,9 @@ export default function AdminUsers() {
       user.token,
     )
     if (result.status) setUsers(result.data || [])
-    else setMessage(result.msg)
+    else notify(result.msg, "error", 7000)
     setLoading(false)
-  }, [filters, user.token])
+  }, [filters, notify, user.token])
   useEffect(() => {
     load()
   }, [load])
@@ -45,7 +49,7 @@ export default function AdminUsers() {
       form,
       user.token,
     )
-    setMessage(result.msg)
+    notify(result.msg, result.status ? "success" : "error")
     if (result.status) {
       setForm({
         name: "",
@@ -57,20 +61,20 @@ export default function AdminUsers() {
       load()
     }
   }
-  const toggle = async (item) => {
-    if (
-      item.id === user.id ||
-      !window.confirm(
-        `${item.active_status ? "Deactivate" : "Activate"} ${item.name}?`,
-      )
-    )
-      return
+  const toggle = (item) => {
+    if (item.id !== user.id) setConfirming(item)
+  }
+  const confirmToggle = async () => {
+    if (!confirming) return
+    setActionPending(true)
     const result = await webService.patchCallWithToken(
-      webService.URLS.ADMIN_USER(item.id),
-      { active_status: !item.active_status },
+      webService.URLS.ADMIN_USER(confirming.id),
+      { active_status: !confirming.active_status },
       user.token,
     )
-    setMessage(result.msg)
+    setActionPending(false)
+    setConfirming(null)
+    notify(result.msg, result.status ? "success" : "error")
     if (result.status) load()
   }
   return (
@@ -86,7 +90,6 @@ export default function AdminUsers() {
           </Link>
         }
       />
-      <DashboardError message={message} />
       <form
         className="mqd-form-card mqd-form-card--wide mqd-feature-form"
         onSubmit={create}
@@ -215,6 +218,17 @@ export default function AdminUsers() {
             </article>
           ))}
         </div>
+      )}
+      {confirming && (
+        <ConfirmDialog
+          title={`${confirming.active_status ? "Deactivate" : "Activate"} account`}
+          message={`${confirming.active_status ? "Deactivate" : "Activate"} ${confirming.name}'s account?`}
+          confirmLabel={confirming.active_status ? "Deactivate" : "Activate"}
+          destructive={confirming.active_status}
+          pending={actionPending}
+          onConfirm={confirmToggle}
+          onClose={() => setConfirming(null)}
+        />
       )}
     </div>
   )
