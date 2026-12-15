@@ -5,19 +5,19 @@ import {
   useEffect,
   useMemo,
   useState,
-} from "react";
-import { useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { remUserData } from "../reduxconfig/UserSlice";
+} from "react"
+import { useNavigate } from "react-router-dom"
+import { useDispatch } from "react-redux"
+import { remUserData } from "../reduxconfig/UserSlice"
 
-const ToastContext = createContext(null);
+const ToastContext = createContext(null)
 
 export function ToastProvider({ children }) {
-  const [toasts, setToasts] = useState([]);
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const [toasts, setToasts] = useState([])
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
   const notify = useCallback((message, type = "info", duration = 4500) => {
-    if (!message) return;
+    if (!message) return
     setToasts((current) =>
       current.some((toast) => toast.message === message)
         ? current
@@ -25,27 +25,27 @@ export function ToastProvider({ children }) {
             ...current,
             { id: Date.now() + Math.random(), message, type, duration },
           ],
-    );
-  }, []);
+    )
+  }, [])
   const dismiss = useCallback(
     (id) => setToasts((current) => current.filter((toast) => toast.id !== id)),
     [],
-  );
+  )
   useEffect(() => {
     const onSessionExpired = () => {
-      dispatch(remUserData());
-      navigate("/login", { replace: true });
+      dispatch(remUserData())
+      navigate("/login", { replace: true })
       notify(
         "Your session has expired. Please sign in again.",
         "warning",
         7000,
-      );
-    };
-    window.addEventListener("mqd:session-expired", onSessionExpired);
+      )
+    }
+    window.addEventListener("mqd:session-expired", onSessionExpired)
     return () =>
-      window.removeEventListener("mqd:session-expired", onSessionExpired);
-  }, [dispatch, navigate, notify]);
-  const value = useMemo(() => ({ notify }), [notify]);
+      window.removeEventListener("mqd:session-expired", onSessionExpired)
+  }, [dispatch, navigate, notify])
+  const value = useMemo(() => ({ notify }), [notify])
   return (
     <ToastContext.Provider value={value}>
       {children}
@@ -83,26 +83,26 @@ export function ToastProvider({ children }) {
         ))}
       </div>
     </ToastContext.Provider>
-  );
+  )
 }
 
 function ToastTimer({ duration, onDone }) {
   useEffect(() => {
-    const timer = window.setTimeout(onDone, duration);
-    return () => window.clearTimeout(timer);
-  }, [duration, onDone]);
+    const timer = window.setTimeout(onDone, duration)
+    return () => window.clearTimeout(timer)
+  }, [duration, onDone])
   return (
     <span
       className="mqd-toast-progress"
       style={{ animationDuration: duration + "ms" }}
       aria-hidden="true"
     />
-  );
+  )
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function useToast() {
-  const value = useContext(ToastContext);
-  if (!value) throw new Error("useToast must be used inside ToastProvider");
-  return value;
+  const value = useContext(ToastContext)
+  if (!value) throw new Error("useToast must be used inside ToastProvider")
+  return value
 }

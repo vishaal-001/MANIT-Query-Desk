@@ -222,6 +222,8 @@ npm run dev
 
 The frontend uses http://localhost:5173 and the backend uses port 1432 by default. For backend auto-reload use npm run startdev.
 
+The public account and registration API is mounted at `/manitdesk`. Protected role-based query, announcement, notification, and approval routes remain under `/auth`.
+
 ## Environment variables
 
 The safe templates are backend/.env.example and frontend/.env.example.

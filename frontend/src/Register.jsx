@@ -50,7 +50,7 @@ export default function Register() {
   useEffect(() => {
     let mounted = true
     fetch(
-      `${import.meta.env.VITE_API_URL || "http://localhost:1432"}/acrodesk/constants`,
+      `${import.meta.env.VITE_API_URL || "http://localhost:1432"}/manitdesk/constants`,
     )
       .then((res) => res.json())
       .then((response) => {

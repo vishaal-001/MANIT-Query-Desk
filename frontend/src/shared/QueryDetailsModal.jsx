@@ -1,44 +1,44 @@
-import { useEffect, useState } from "react";
-import webService from "../services/WebService";
-import { formatIST, formatDuration, titleCase } from "./DashboardUtils";
-import Modal from "./Modal";
-import { ConfirmDialog } from "./ActionDialogs";
+import { useEffect, useState } from "react"
+import webService from "../services/WebService"
+import { formatIST, formatDuration, titleCase } from "./DashboardUtils"
+import Modal from "./Modal"
+import { ConfirmDialog } from "./ActionDialogs"
 
 function displayDate(value, fallback) {
-  return value ? formatIST(value) : fallback;
+  return value ? formatIST(value) : fallback
 }
 
 function HodAssignmentControl({ query, token, onReload, onMessage }) {
-  const [faculty, setFaculty] = useState([]);
+  const [faculty, setFaculty] = useState([])
   const [assigned, setAssigned] = useState(
     String(query.target_faculty_id || ""),
-  );
-  const [saving, setSaving] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  )
+  const [saving, setSaving] = useState(false)
+  const [confirming, setConfirming] = useState(false)
 
   useEffect(() => {
     webService
       .getCallWithToken(webService.URLS.DEPARTMENT_FACULTY, token)
-      .then((result) => result.status && setFaculty(result.data || []));
-  }, [token]);
+      .then((result) => result.status && setFaculty(result.data || []))
+  }, [token])
 
   const reassign = () => {
-    if (assigned) setConfirming(true);
-  };
+    if (assigned) setConfirming(true)
+  }
   const confirmReassign = async () => {
-    setSaving(true);
+    setSaving(true)
     const result = await webService.patchCallWithToken(
       webService.URLS.HOD_ASSIGNMENT(query.id),
       { target_faculty_id: assigned },
       token,
-    );
-    setSaving(false);
-    setConfirming(false);
+    )
+    setSaving(false)
+    setConfirming(false)
     if (result.status) {
-      onMessage("Faculty assignment updated successfully.");
-      onReload();
-    } else onMessage(result.msg);
-  };
+      onMessage("Faculty assignment updated successfully.")
+      onReload()
+    } else onMessage(result.msg)
+  }
 
   return (
     <>
@@ -78,7 +78,7 @@ function HodAssignmentControl({ query, token, onReload, onMessage }) {
         />
       )}
     </>
-  );
+  )
 }
 
 function Conversation({
@@ -103,13 +103,13 @@ function Conversation({
             const isMine =
               Number(answer.responseby) === Number(user?.id || user?.userid) ||
               (answer.sender_role === "student" &&
-                Number(query.queryby) === Number(user?.id || user?.userid));
+                Number(query.queryby) === Number(user?.id || user?.userid))
             const senderName = isMine
               ? "You"
               : answer.responder?.name ||
                 (answer.sender_role === "student"
                   ? "Student"
-                  : "Authorized staff");
+                  : "Authorized staff")
             return (
               <div
                 className={`mqd-message ${isMine ? "mqd-message--mine" : ""}`}
@@ -126,7 +126,7 @@ function Conversation({
                 <p>{answer.response_text}</p>
                 <small>{formatIST(answer.createdAt)}</small>
               </div>
-            );
+            )
           })
         ) : (
           <p className="mqd-dashboard-muted mqd-conversation-empty">
@@ -153,7 +153,7 @@ function Conversation({
         </form>
       )}
     </>
-  );
+  )
 }
 
 export default function QueryDetailsModal({
@@ -165,13 +165,13 @@ export default function QueryDetailsModal({
   onReload,
   onMessage,
 }) {
-  const [text, setText] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [action, setAction] = useState(false);
-  const [confirmingStatus, setConfirmingStatus] = useState(false);
-  const isPrivateAdmin = role === "admin" && query.query_type === "private_hod";
+  const [text, setText] = useState("")
+  const [saving, setSaving] = useState(false)
+  const [action, setAction] = useState(false)
+  const [confirmingStatus, setConfirmingStatus] = useState(false)
+  const isPrivateAdmin = role === "admin" && query.query_type === "private_hod"
   const canRespond =
-    role !== "admin" && !["closed", "deleted"].includes(query.status);
+    role !== "admin" && !["closed", "deleted"].includes(query.status)
   const nextStatus =
     role === "student"
       ? { resolved: "closed", closed: "open" }[query.status]
@@ -180,37 +180,37 @@ export default function QueryDetailsModal({
           in_progress: "resolved",
           resolved: "in_progress",
           closed: "open",
-        }[query.status];
+        }[query.status]
 
   const send = async (event) => {
-    event.preventDefault();
-    setSaving(true);
+    event.preventDefault()
+    setSaving(true)
     const result = await webService.postCallWithToken(
       webService.URLS.FACULTY_MESSAGE(query.id),
       { response_text: text },
       token,
-    );
-    setSaving(false);
+    )
+    setSaving(false)
     if (result.status) {
-      setText("");
-      onReload();
-    } else onMessage(result.msg);
-  };
+      setText("")
+      onReload()
+    } else onMessage(result.msg)
+  }
   const changeStatus = () => {
-    if (nextStatus) setConfirmingStatus(true);
-  };
+    if (nextStatus) setConfirmingStatus(true)
+  }
   const confirmStatus = async () => {
-    setAction(true);
+    setAction(true)
     const result = await webService.patchCallWithToken(
       webService.URLS.FACULTY_STATUS(query.id),
       { status: nextStatus },
       token,
-    );
-    setAction(false);
-    setConfirmingStatus(false);
-    if (result.status) onReload();
-    else onMessage(result.msg);
-  };
+    )
+    setAction(false)
+    setConfirmingStatus(false)
+    if (result.status) onReload()
+    else onMessage(result.msg)
+  }
 
   return (
     <Modal
@@ -392,5 +392,5 @@ export default function QueryDetailsModal({
         />
       )}
     </Modal>
-  );
+  )
 }

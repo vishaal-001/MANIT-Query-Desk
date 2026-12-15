@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import logo from "./assets/assets/images/manit_logo.png";
-import { remUserData } from "./reduxconfig/UserSlice";
-import NotificationBell from "./shared/NotificationBell";
+import { useEffect, useRef, useState } from "react"
+import { Link, NavLink, useNavigate } from "react-router-dom"
+import { useDispatch, useSelector } from "react-redux"
+import logo from "./assets/assets/images/manit_logo.png"
+import { remUserData } from "./reduxconfig/UserSlice"
+import NotificationBell from "./shared/NotificationBell"
 
 const links = {
   student: [
@@ -29,10 +29,10 @@ const links = {
     ["Registration requests", "registration-requests", "✓"],
     ["Announcements", "msg", "⚑"],
   ],
-};
+}
 
 export default function Menu({ children }) {
-  const user = useSelector((store) => store.userinfo.value);
+  const user = useSelector((store) => store.userinfo.value)
   return user.islogin ? (
     <AuthMenu user={user}>{children}</AuthMenu>
   ) : (
@@ -40,48 +40,48 @@ export default function Menu({ children }) {
       <PublicMenu />
       {children}
     </>
-  );
+  )
 }
 
 function AuthMenu({ user, children }) {
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const shellRef = useRef(null);
+  const [collapsed, setCollapsed] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+  const shellRef = useRef(null)
 
   useEffect(() => {
     const closeEscape = (event) =>
-      event.key === "Escape" && setMobileOpen(false);
+      event.key === "Escape" && setMobileOpen(false)
     const closeOutside = (event) => {
       if (
         mobileOpen &&
         shellRef.current &&
         !shellRef.current.contains(event.target)
       )
-        setMobileOpen(false);
-    };
-    document.addEventListener("keydown", closeEscape);
-    document.addEventListener("pointerdown", closeOutside);
+        setMobileOpen(false)
+    }
+    document.addEventListener("keydown", closeEscape)
+    document.addEventListener("pointerdown", closeOutside)
     return () => {
-      document.removeEventListener("keydown", closeEscape);
-      document.removeEventListener("pointerdown", closeOutside);
-    };
-  }, [mobileOpen]);
+      document.removeEventListener("keydown", closeEscape)
+      document.removeEventListener("pointerdown", closeOutside)
+    }
+  }, [mobileOpen])
 
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    document.body.style.overflow = mobileOpen ? "hidden" : ""
     return () => {
-      document.body.style.overflow = "";
-    };
-  }, [mobileOpen]);
+      document.body.style.overflow = ""
+    }
+  }, [mobileOpen])
 
   const logout = () => {
-    dispatch(remUserData());
-    setMobileOpen(false);
-    navigate("/login");
-  };
-  const roleLinks = links[user.role] || [];
+    dispatch(remUserData())
+    setMobileOpen(false)
+    navigate("/login")
+  }
+  const roleLinks = links[user.role] || []
 
   return (
     <div
@@ -165,7 +165,7 @@ function AuthMenu({ user, children }) {
       </header>
       <main className="mqd-main-content">{children}</main>
     </div>
-  );
+  )
 }
 
 function PublicMenu() {
@@ -188,5 +188,5 @@ function PublicMenu() {
         </NavLink>
       </nav>
     </header>
-  );
+  )
 }

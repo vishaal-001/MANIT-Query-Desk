@@ -1,5 +1,5 @@
-import { useState } from "react";
-import Modal from "./Modal";
+import { useState } from "react"
+import Modal from "./Modal"
 
 export function ConfirmDialog({
   title,
@@ -39,7 +39,7 @@ export function ConfirmDialog({
         </button>
       </div>
     </Modal>
-  );
+  )
 }
 
 export function TextInputDialog({
@@ -51,13 +51,13 @@ export function TextInputDialog({
   onConfirm,
   onClose,
 }) {
-  const [value, setValue] = useState("");
-  const [error, setError] = useState("");
+  const [value, setValue] = useState("")
+  const [error, setError] = useState("")
   const submit = (event) => {
-    event.preventDefault();
-    if (!value.trim()) return setError("This field is required.");
-    onConfirm(value.trim());
-  };
+    event.preventDefault()
+    if (!value.trim()) return setError("This field is required.")
+    onConfirm(value.trim())
+  }
   return (
     <Modal
       title={title}
@@ -73,8 +73,8 @@ export function TextInputDialog({
             placeholder={placeholder}
             value={value}
             onChange={(event) => {
-              setValue(event.target.value);
-              setError("");
+              setValue(event.target.value)
+              setError("")
             }}
           />
           {error && <small className="mqd-field-error">{error}</small>}
@@ -94,5 +94,5 @@ export function TextInputDialog({
         </div>
       </form>
     </Modal>
-  );
+  )
 }

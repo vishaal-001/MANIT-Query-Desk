@@ -1,39 +1,39 @@
-import { useRef, useState } from "react";
-import { useSelector } from "react-redux";
-import webService from "../services/WebService";
-import { useToast } from "../shared/ToastProvider";
+import { useRef, useState } from "react"
+import { useSelector } from "react-redux"
+import webService from "../services/WebService"
+import { useToast } from "../shared/ToastProvider"
 
 export default function QueryItem({ q, addAnswer, updateStatus }) {
-  const answerRef = useRef();
-  const user = useSelector((store) => store.userinfo.value);
-  const [saving, setSaving] = useState(false);
-  const { notify } = useToast();
+  const answerRef = useRef()
+  const user = useSelector((store) => store.userinfo.value)
+  const [saving, setSaving] = useState(false)
+  const { notify } = useToast()
 
   const send = async (event) => {
-    event.preventDefault();
-    setSaving(true);
+    event.preventDefault()
+    setSaving(true)
     const response = await webService.postCallWithToken(
       webService.URLS.FACULTY_MESSAGE(q.id),
       { response_text: answerRef.current.value },
       user.token,
-    );
+    )
     if (response.status) {
-      event.target.reset();
-      addAnswer(response.data, q.id);
-      notify("Response sent.", "success");
-    } else notify(response.msg, "error", 7000);
-    setSaving(false);
-  };
+      event.target.reset()
+      addAnswer(response.data, q.id)
+      notify("Response sent.", "success")
+    } else notify(response.msg, "error", 7000)
+    setSaving(false)
+  }
 
   const changeStatus = async (status) => {
     const response = await webService.patchCallWithToken(
       webService.URLS.FACULTY_STATUS(q.id),
       { status },
       user.token,
-    );
-    if (response.status) updateStatus(response.data);
-    notify(response.msg, response.status ? "success" : "error");
-  };
+    )
+    if (response.status) updateStatus(response.data)
+    notify(response.msg, response.status ? "success" : "error")
+  }
 
   return (
     <div className="col-xl-6 col-md-6 col-lg-6">
@@ -119,5 +119,5 @@ export default function QueryItem({ q, addAnswer, updateStatus }) {
         </div>
       </div>
     </div>
-  );
+  )
 }

@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { useSelector } from "react-redux";
-import webService from "../services/WebService";
-import { DashboardError, DashboardHeader } from "../shared/DashboardWidgets";
-import { QueryFilters, QueryList } from "../shared/QueryComponents";
-import { categories, priorities, types } from "../shared/QueryConstants";
-import { ConfirmDialog } from "../shared/ActionDialogs";
-import { useToast } from "../shared/ToastProvider";
+import { useCallback, useEffect, useState } from "react"
+import { Link } from "react-router-dom"
+import { useSelector } from "react-redux"
+import webService from "../services/WebService"
+import { DashboardError, DashboardHeader } from "../shared/DashboardWidgets"
+import { QueryFilters, QueryList } from "../shared/QueryComponents"
+import { categories, priorities, types } from "../shared/QueryConstants"
+import { ConfirmDialog } from "../shared/ActionDialogs"
+import { useToast } from "../shared/ToastProvider"
 
 const emptyForm = {
   subject: "",
@@ -15,13 +15,13 @@ const emptyForm = {
   query_type: "public_department",
   target_faculty_id: "",
   priority: "normal",
-};
+}
 
 export default function StudentQueries() {
-  const user = useSelector((store) => store.userinfo.value);
-  const [queries, setQueries] = useState([]);
-  const [faculty, setFaculty] = useState([]);
-  const [form, setForm] = useState(emptyForm);
+  const user = useSelector((store) => store.userinfo.value)
+  const [queries, setQueries] = useState([])
+  const [faculty, setFaculty] = useState([])
+  const [form, setForm] = useState(emptyForm)
   const [filters, setFilters] = useState({
     search: "",
     category: "",
@@ -30,40 +30,40 @@ export default function StudentQueries() {
     priority: "",
     escalated: "",
     sort: "",
-  });
-  const [editingId, setEditingId] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
-  const [deleteTarget, setDeleteTarget] = useState(null);
-  const [deletePending, setDeletePending] = useState(false);
-  const { notify } = useToast();
+  })
+  const [editingId, setEditingId] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState("")
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deletePending, setDeletePending] = useState(false)
+  const { notify } = useToast()
 
   const load = useCallback(async () => {
-    setLoading(true);
+    setLoading(true)
     const params = new URLSearchParams(
       Object.entries(filters).filter(([, value]) => value),
-    );
+    )
     const response = await webService.getCallWithToken(
       `${webService.URLS.STUD_QUERIES}?${params}`,
       user.token,
-    );
-    if (response.status) setQueries(response.data || []);
-    else setMessage(response.msg);
-    setLoading(false);
-  }, [filters, user.token]);
+    )
+    if (response.status) setQueries(response.data || [])
+    else setMessage(response.msg)
+    setLoading(false)
+  }, [filters, user.token])
 
   useEffect(() => {
-    load();
-  }, [load]);
+    load()
+  }, [load])
   useEffect(() => {
     webService
       .getCallWithToken(webService.URLS.FACULTY_OPTIONS, user.token)
-      .then((response) => response.status && setFaculty(response.data || []));
-  }, [user.token]);
+      .then((response) => response.status && setFaculty(response.data || []))
+  }, [user.token])
 
   const edit = (query) => {
-    setEditingId(query.id);
+    setEditingId(query.id)
     setForm({
       subject: query.subject || "",
       query_text: query.query_text || "",
@@ -71,26 +71,26 @@ export default function StudentQueries() {
       query_type: query.query_type || "public_department",
       target_faculty_id: query.target_faculty_id || "",
       priority: query.priority || "normal",
-    });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-  const remove = (id) => setDeleteTarget(id);
+    })
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+  const remove = (id) => setDeleteTarget(id)
   const confirmDelete = async () => {
-    if (!deleteTarget) return;
-    setDeletePending(true);
+    if (!deleteTarget) return
+    setDeletePending(true)
     const response = await webService.deleteCallWithToken(
       webService.URLS.STUDENT_DELETE(deleteTarget),
       user.token,
-    );
-    setDeletePending(false);
-    setDeleteTarget(null);
-    notify(response.msg, response.status ? "success" : "error");
-    if (response.status) load();
-  };
+    )
+    setDeletePending(false)
+    setDeleteTarget(null)
+    notify(response.msg, response.status ? "success" : "error")
+    if (response.status) load()
+  }
   const submit = async (event) => {
-    event.preventDefault();
-    setSaving(true);
-    setMessage("");
+    event.preventDefault()
+    setSaving(true)
+    setMessage("")
     const response = editingId
       ? await webService.patchCallWithToken(
           webService.URLS.STUDENT_UPDATE(editingId),
@@ -101,8 +101,8 @@ export default function StudentQueries() {
           webService.URLS.ASK_QUERY,
           form,
           user.token,
-        );
-    setSaving(false);
+        )
+    setSaving(false)
     if (response.status) {
       notify(
         editingId
@@ -110,12 +110,12 @@ export default function StudentQueries() {
           : `Query submitted successfully. Tracking ID: ${response.data?.tracking_id || "generated"}.`,
         "success",
         7000,
-      );
-      setForm(emptyForm);
-      setEditingId(null);
-      load();
-    } else notify(response.msg, "error", 7000);
-  };
+      )
+      setForm(emptyForm)
+      setEditingId(null)
+      load()
+    } else notify(response.msg, "error", 7000)
+  }
 
   return (
     <div className="mqd-query-page">
@@ -265,8 +265,8 @@ export default function StudentQueries() {
                 type="button"
                 className="mqd-button mqd-button--secondary"
                 onClick={() => {
-                  setEditingId(null);
-                  setForm(emptyForm);
+                  setEditingId(null)
+                  setForm(emptyForm)
                 }}
               >
                 Cancel edit
@@ -319,5 +319,5 @@ export default function StudentQueries() {
         />
       )}
     </div>
-  );
+  )
 }

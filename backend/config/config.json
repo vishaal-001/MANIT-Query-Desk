@@ -1,7 +1,7 @@
 {
   "development": {
     "use_env_variable": "DATABASE_URL",
-    "database": "aqd",
+    "database": "manit_query_desk",
     "host": "localhost",
     "dialect": "mysql"
   },

@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { useSelector } from "react-redux";
-import webService from "../services/WebService";
-import AnnouncementPreview from "../shared/AnnouncementPreview";
+import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
+import { useSelector } from "react-redux"
+import webService from "../services/WebService"
+import AnnouncementPreview from "../shared/AnnouncementPreview"
 import {
   DashboardError,
   DashboardHeader,
@@ -10,8 +10,8 @@ import {
   MetricPanel,
   RecentQueries,
   StatGrid,
-} from "../shared/DashboardWidgets";
-import { formatDuration, formatIST } from "../shared/DashboardUtils";
+} from "../shared/DashboardWidgets"
+import { formatDuration, formatIST } from "../shared/DashboardUtils"
 
 const initial = {
   total: 0,
@@ -24,15 +24,15 @@ const initial = {
   averageFirstResponseMs: 0,
   averageResolutionMs: 0,
   oldestPending: null,
-};
+}
 export default function StudentHome() {
-  const user = useSelector((store) => store.userinfo.value);
-  const [data, setData] = useState(initial);
-  const [queries, setQueries] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const user = useSelector((store) => store.userinfo.value)
+  const [data, setData] = useState(initial)
+  const [queries, setQueries] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
   useEffect(() => {
-    let active = true;
+    let active = true
     Promise.all([
       webService.getCallWithToken(
         webService.URLS.STUDENT_DASHBOARD,
@@ -41,23 +41,23 @@ export default function StudentHome() {
       webService.getCallWithToken(webService.URLS.STUD_QUERIES, user.token),
     ])
       .then(([dashboard, queryResponse]) => {
-        if (!active) return;
-        if (dashboard.status) setData(dashboard.data);
-        else setError(dashboard.msg);
-        if (queryResponse.status) setQueries(queryResponse.data || []);
+        if (!active) return
+        if (dashboard.status) setData(dashboard.data)
+        else setError(dashboard.msg)
+        if (queryResponse.status) setQueries(queryResponse.data || [])
       })
       .catch(() => active && setError("Unable to load your dashboard."))
-      .finally(() => active && setLoading(false));
+      .finally(() => active && setLoading(false))
     return () => {
-      active = false;
-    };
-  }, [user.token]);
+      active = false
+    }
+  }, [user.token])
   const statusCounts = ["open", "in_progress", "resolved", "closed"].map(
     (status) => [
       status.replace("_", " "),
       queries.filter((query) => query.status === status).length,
     ],
-  );
+  )
   return (
     <div className="mqd-dashboard-page">
       <DashboardHeader
@@ -122,5 +122,5 @@ export default function StudentHome() {
         </Link>
       </div>
     </div>
-  );
+  )
 }

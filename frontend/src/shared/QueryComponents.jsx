@@ -1,15 +1,15 @@
-import { useState } from "react";
-import { useSelector } from "react-redux";
-import { formatIST, formatDuration, titleCase } from "./DashboardUtils";
+import { useState } from "react"
+import { useSelector } from "react-redux"
+import { formatIST, formatDuration, titleCase } from "./DashboardUtils"
 import {
   categories,
   priorities,
   sorts,
   statuses,
   types,
-} from "./QueryConstants";
-import QueryDetailsModal from "./QueryDetailsModal";
-import { useToast } from "./ToastProvider";
+} from "./QueryConstants"
+import QueryDetailsModal from "./QueryDetailsModal"
+import { useToast } from "./ToastProvider"
 
 export function QueryFilters({
   filters,
@@ -138,7 +138,7 @@ export function QueryFilters({
         Clear
       </button>
     </div>
-  );
+  )
 }
 
 export function QueryList({
@@ -150,13 +150,13 @@ export function QueryList({
   onEdit,
   onDelete,
 }) {
-  const user = useSelector((store) => store.userinfo.value);
-  const [selected, setSelected] = useState(null);
-  const { notify } = useToast();
+  const user = useSelector((store) => store.userinfo.value)
+  const [selected, setSelected] = useState(null)
+  const { notify } = useToast()
   const refresh = async () => {
-    await onReload();
-    setSelected(null);
-  };
+    await onReload()
+    setSelected(null)
+  }
 
   return (
     <>
@@ -192,12 +192,12 @@ export function QueryList({
         />
       )}
     </>
-  );
+  )
 }
 
 function QueryCard({ query, role, onView, onEdit, onDelete }) {
-  const preview = query.query_text || "Confidential query content";
-  const canEdit = role === "student" && query.status === "open";
+  const preview = query.query_text || "Confidential query content"
+  const canEdit = role === "student" && query.status === "open"
 
   return (
     <article className="mqd-query-card">
@@ -270,5 +270,5 @@ function QueryCard({ query, role, onView, onEdit, onDelete }) {
         </div>
       </div>
     </article>
-  );
+  )
 }

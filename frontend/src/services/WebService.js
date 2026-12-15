@@ -66,13 +66,13 @@ class WebService {
 
   constructor() {
     this.URLS = {
-      REGISTER: `${SERVER}/acrodesk/register`,
-      REGISTER_REQUEST_OTP: `${SERVER}/acrodesk/register/request-otp`,
-      REGISTER_VERIFY_OTP: `${SERVER}/acrodesk/register/verify-otp`,
-      REGISTER_RESEND_OTP: `${SERVER}/acrodesk/register/resend-otp`,
-      PASSWORD_RESET_REQUEST: `${SERVER}/acrodesk/password-reset/request`,
-      PASSWORD_RESET_VERIFY: `${SERVER}/acrodesk/password-reset/verify`,
-      LOGIN: `${SERVER}/acrodesk/login`,
+      REGISTER: `${SERVER}/manitdesk/register`,
+      REGISTER_REQUEST_OTP: `${SERVER}/manitdesk/register/request-otp`,
+      REGISTER_VERIFY_OTP: `${SERVER}/manitdesk/register/verify-otp`,
+      REGISTER_RESEND_OTP: `${SERVER}/manitdesk/register/resend-otp`,
+      PASSWORD_RESET_REQUEST: `${SERVER}/manitdesk/password-reset/request`,
+      PASSWORD_RESET_VERIFY: `${SERVER}/manitdesk/password-reset/verify`,
+      LOGIN: `${SERVER}/manitdesk/login`,
       ASK_QUERY: `${SERVER}/auth/queries`,
       STUD_QUERIES: `${SERVER}/auth/queries`,
       STUDENT_DASHBOARD: `${SERVER}/auth/queries/dashboard`,
